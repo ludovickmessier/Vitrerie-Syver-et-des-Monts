@@ -1,0 +1,251 @@
+main {
+    div.buttons:not(:has(button.active)) {
+        button:first-child {
+            /* Background and border */
+            background-color: var(--MainTextColor);
+
+            /* Font */
+            color: var(--SecondaryTextColor);
+            font-weight: 700;
+        }
+    }
+
+    div.buttons::before {
+        /* Display, Position, Margin and Padding */
+        display: inline;
+        z-index: 0;
+        position: absolute;
+        transform: translateY(calc(-150% - 8px));
+
+        /* Font */
+        color: var(--MainTextColor);
+
+        font-size: calc(var(--Body) * 0.8);
+        letter-spacing: 2%;
+        font-weight: 400;
+
+        opacity: 0.5;
+        content: "Défilez pour voir plus >";
+    }
+
+    div.images-grid::before {
+        /* Display, Position, Margin and Padding */
+        display: inline;
+        z-index: 0;
+        position: absolute;
+        transform: translateY(calc(-150% - 8px));
+
+        /* Font */
+        color: var(--MainTextColor);
+
+        font-size: calc(var(--Body) * 0.8);
+        letter-spacing: 2%;
+        font-weight: 400;
+
+        opacity: 0.5;
+        content: "Cliquez sur une image pour la voir en entier";
+    }
+
+    div.buttons {
+        /* Display, Position, Margin and Padding */
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 32px;
+        -ms-overflow-style: none;
+
+        /* Firefox, Safari, Chrome */
+        width: 100%;
+
+        /* Internet Explorer */
+        scrollbar-width: none;
+
+        button {
+            /* Display, Position, Margin and Padding */
+            padding: 8px 16px;
+
+            /* Background and border */
+            background-color: #FAFAFA;
+            border: 2px solid var(--MainTextColor);
+            border-radius: 10px;
+
+            /* Font */
+            font-weight: normal;
+            font-size: var(--Body);
+            color: var(--MainTextColor);
+
+            @media (prefers-color-scheme: dark) {
+                color: var(--MainTextColor);
+                background-color: var(--SecondaryTextColor);
+            }
+
+            scrollbar-color: transparent;
+            text-wrap: nowrap;
+        }
+
+        button:hover {
+            cursor: pointer;
+        }
+
+        button.active {
+            /* Background and border */
+            background-color: var(--MainTextColor);
+
+            /* Font */
+            color: var(--SecondaryTextColor);
+            font-weight: 700;
+        }
+    }
+
+    .images-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        padding: 32px 0;
+
+        img.fullscreen {
+            display: block;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            height: 80vh;
+            max-width: 90vw;
+            object-fit: contain;
+
+            z-index: 1000;
+        }
+    }
+
+    .images-grid img {
+        width: 100%;
+        height: 280px;
+        object-fit: contain;
+        display: block;
+        cursor: pointer;
+    }
+
+    /* Tablet */
+    @media (max-width: 900px) {
+        .images-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 550px) {
+        .images-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .images-grid img {
+            height: 250px;
+        }
+    }
+
+}
+
+#image-overlay.active {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 999;
+}
+
+@media (pointer: coarse) {
+    img.fullscreen {
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+}
+
+
+/* Fullscreen image swipe animations */
+
+.images-grid img.fullscreen {
+    will-change: transform, opacity;
+}
+
+.images-grid img.fullscreen.swipe-out-left {
+    animation: swipeOutLeft 0.18s ease-in forwards;
+}
+
+.images-grid img.fullscreen.swipe-out-right {
+    animation: swipeOutRight 0.18s ease-in forwards;
+}
+
+.images-grid img.fullscreen.swipe-in-left {
+    animation: swipeInLeft 0.22s ease-out;
+}
+
+.images-grid img.fullscreen.swipe-in-right {
+    animation: swipeInRight 0.22s ease-out;
+}
+
+@keyframes swipeOutLeft {
+    from {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(calc(-50% - 100vw), -50%);
+        opacity: 0;
+    }
+}
+
+@keyframes swipeOutRight {
+    from {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(calc(-50% + 100vw), -50%);
+        opacity: 0;
+    }
+}
+
+@keyframes swipeInLeft {
+    from {
+        transform: translate(calc(-50% + 100vw), -50%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+}
+
+@keyframes swipeInRight {
+    from {
+        transform: translate(calc(-50% - 100vw), -50%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+}
+
+
+
+/* Image follows the finger */
+
+.images-grid img.fullscreen.dragging {
+    transition: none !important;
+}
+
+/* Smooth snap-back when the swipe is cancelled */
+
+.images-grid img.fullscreen.snapping-back {
+    transition: transform 0.25s ease-out;
+}
